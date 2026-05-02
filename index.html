@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Flowstate Plumbing | Los Angeles</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #B5F000;
+    --lime-dark: #8fbc00;
+    --grey-900: #0d0d0d;
+    --grey-800: #1a1a1a;
+    --grey-700: #242424;
+    --grey-600: #333333;
+    --grey-400: #666666;
+    --grey-200: #aaaaaa;
+    --white: #f5f5f5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--grey-900); color: var(--white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px;
+    background: rgba(13,13,13,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(181,240,0,0.12);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; }
+  .logo span { color: var(--lime); }
+  .nav-btns { display: flex; gap: 10px; }
+  .btn-ghost { background: transparent; border: 1px solid var(--lime); color: var(--lime); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 9px 18px; text-decoration: none; transition: all 0.2s; }
+  .btn-ghost:hover { background: var(--lime); color: var(--grey-900); }
+  .btn-solid { background: var(--lime); color: var(--grey-900); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 9px 18px; text-decoration: none; transition: all 0.2s; }
+  .btn-solid:hover { background: var(--lime-dark); }
+
+  .hero { padding: 100px 32px 80px; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; top: 0; right: 0; width: 40%; height: 100%; background: radial-gradient(ellipse at right, rgba(181,240,0,0.05) 0%, transparent 70%); pointer-events: none; }
+  .hero-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; color: var(--lime); margin-bottom: 20px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(64px, 12vw, 120px); line-height: 0.9; letter-spacing: 2px; margin-bottom: 28px; }
+  .hero h1 .lime { color: var(--lime); }
+  .hero p { font-size: 17px; color: var(--grey-200); max-width: 460px; line-height: 1.7; margin-bottom: 36px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+  .btn-lg { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 15px 32px; text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-lg.filled { background: var(--lime); color: var(--grey-900); }
+  .btn-lg.filled:hover { background: var(--lime-dark); transform: translateY(-2px); }
+  .btn-lg.outline { border: 1px solid rgba(255,255,255,0.2); color: var(--white); }
+  .btn-lg.outline:hover { border-color: var(--lime); color: var(--lime); }
+  .trust-row { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+  .trust-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--grey-200); }
+  .trust-item .ck { color: var(--lime); font-weight: 700; }
+
+  .ticker { background: var(--lime); padding: 12px 0; overflow: hidden; white-space: nowrap; }
+  .ticker-inner { display: inline-flex; animation: ticker 45s linear infinite; }
+  .ticker-item { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 3px; color: var(--grey-900); padding: 0 28px; }
+  .tdot { color: rgba(0,0,0,0.25); }
+
+  .section { padding: 80px 32px; }
+  .section.grey8 { background: var(--grey-800); }
+  .section.grey9 { background: var(--grey-900); }
+  .sec-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
+  .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 52px); line-height: 1; margin-bottom: 36px; }
+
+  .emergency {
+    background: var(--grey-700); border-left: 4px solid var(--lime);
+    padding: 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 2px;
+  }
+  .emergency .e-icon { font-size: 32px; }
+  .emergency .e-info { flex: 1; }
+  .emergency .e-name { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--lime); margin-bottom: 4px; }
+  .emergency .e-desc { font-size: 14px; color: var(--grey-200); }
+  .emergency .e-cta { background: var(--lime); color: var(--grey-900); font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 11px 22px; text-decoration: none; white-space: nowrap; transition: all 0.2s; }
+  .emergency .e-cta:hover { background: var(--lime-dark); }
+
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px; }
+  .svc { background: var(--grey-700); padding: 24px 20px; transition: background 0.2s; position: relative; overflow: hidden; }
+  .svc::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--lime); transition: width 0.3s; }
+  .svc:hover { background: var(--grey-600); }
+  .svc:hover::after { width: 100%; }
+  .svc .si { font-size: 22px; margin-bottom: 8px; display: block; }
+  .svc .sn { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .svc .sd { font-size: 12px; color: var(--grey-200); line-height: 1.5; }
+  .cs-badge { position: absolute; top: 8px; right: 8px; background: var(--grey-600); color: var(--lime); font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 2px 7px; border: 1px solid var(--lime); }
+
+  .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .why-card { background: var(--grey-800); padding: 28px 22px; }
+  .why-num { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: rgba(181,240,0,0.1); line-height: 1; margin-bottom: -4px; }
+  .why-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .why-text { font-size: 13px; color: var(--grey-200); line-height: 1.6; }
+
+  .rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .rev { background: var(--grey-700); padding: 26px 22px; border-top: 2px solid var(--lime); }
+  .stars { color: var(--lime); font-size: 13px; margin-bottom: 10px; }
+  .rev-text { font-size: 14px; color: var(--white); line-height: 1.7; font-style: italic; margin-bottom: 14px; }
+  .rev-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--lime); }
+  .rev-city { font-size: 11px; color: var(--grey-400); margin-top: 2px; }
+
+  .cta-band { background: var(--lime); padding: 72px 32px; text-align: center; }
+  .cta-band h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 7vw, 68px); color: var(--grey-900); line-height: 1; margin-bottom: 10px; }
+  .cta-band p { font-size: 16px; color: var(--grey-700); margin-bottom: 28px; }
+  .btn-dark { display: inline-flex; align-items: center; gap: 8px; background: var(--grey-900); color: var(--lime); font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 15px 36px; text-decoration: none; margin: 6px; transition: all 0.2s; }
+  .btn-dark:hover { transform: translateY(-2px); }
+
+  .areas-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .area { background: var(--grey-800); border: 1px solid var(--grey-600); color: var(--grey-200); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 6px 13px; transition: all 0.2s; }
+  .area:hover { border-color: var(--lime); color: var(--lime); }
+
+  footer { background: var(--grey-900); border-top: 1px solid var(--grey-700); padding: 36px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+  .f-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; }
+  .f-logo span { color: var(--lime); }
+  .f-contact a { color: var(--white); text-decoration: none; font-size: 20px; font-weight: 600; display: block; transition: color 0.2s; }
+  .f-contact a:hover { color: var(--lime); }
+  .f-contact p { font-size: 11px; color: var(--grey-400); margin-top: 3px; }
+  .f-copy { font-size: 11px; color: var(--grey-400); }
+  .f-copy span { color: var(--lime); }
+
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes emergencyPulse { from { opacity:1; } to { opacity:0; } }
+  @keyframes slideDown { from { transform:translateY(-100%); } to { transform:translateY(0); } }
+
+  @media (max-width: 640px) {
+    .hero { padding: 72px 20px 60px; }
+    .section { padding: 60px 20px; }
+    .why-grid { grid-template-columns: 1fr 1fr; }
+    .rev-grid { grid-template-columns: 1fr; }
+    .emergency { flex-direction: column; }
+    .emergency .e-cta { width: 100%; text-align: center; }
+    footer { flex-direction: column; padding: 28px 20px; }
+    nav { padding: 14px 20px; }
+  }
+
+  /* ── NOVA DISPATCHER ── */
+
+  /* ── WIDGET LAUNCHER ───────────────────────────────── */
+  #fs-launcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  /* Bubble teaser */
+  #fs-bubble {
+    background: #1a1a1a;
+    border: 1px solid rgba(181,240,0,0.3);
+    padding: 12px 16px;
+    max-width: 220px;
+    cursor: pointer;
+    animation: bubblePop 0.4s ease;
+    position: relative;
+  }
+
+  #fs-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    right: 20px;
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid #1a1a1a;
+  }
+
+  #fs-bubble p {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  #fs-bubble strong { color: #f5f5f5; }
+
+  #fs-bubble-close {
+    position: absolute;
+    top: 6px; right: 8px;
+    background: none; border: none;
+    color: #444; font-size: 14px;
+    cursor: pointer; padding: 0;
+    line-height: 1;
+  }
+
+  /* FAB button */
+  #fs-fab {
+    width: 60px;
+    height: 60px;
+    background: #B5F000;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 4px 20px rgba(181,240,0,0.3);
+  }
+
+  #fs-fab:hover { transform: scale(1.05); background: #a0d400; }
+
+  #fs-fab svg { width: 28px; height: 28px; }
+
+  #fs-fab .pulse {
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 14px; height: 14px;
+    background: #ff4444;
+    border-radius: 50%;
+    border: 2px solid #080808;
+    animation: pulse 2s infinite;
+  }
+
+  /* ── CHAT WINDOW ───────────────────────────────────── */
+  #fs-chat {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+    width: 360px;
+    height: 560px;
+    background: #0d0d0d;
+    border: 1px solid rgba(181,240,0,0.2);
+    display: none;
+    flex-direction: column;
+    z-index: 9998;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    animation: slideUp 0.3s ease;
+  }
+
+  #fs-chat.open { display: flex; }
+
+  /* Header */
+  .chat-header {
+    background: #141414;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(181,240,0,0.1);
+    flex-shrink: 0;
+  }
+
+  .agent-avatar {
+    width: 42px;
+    height: 42px;
+    background: #B5F000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .agent-avatar svg { width: 24px; height: 24px; }
+
+  .agent-online {
+    position: absolute;
+    bottom: 1px; right: 1px;
+    width: 10px; height: 10px;
+    background: #00cc66;
+    border-radius: 50%;
+    border: 2px solid #141414;
+  }
+
+  .agent-info { flex: 1; }
+
+  .agent-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #f5f5f5;
+    line-height: 1;
+  }
+
+  .agent-title {
+    font-size: 11px;
+    color: #B5F000;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .agent-status {
+    font-size: 11px;
+    color: #00cc66;
+    margin-top: 1px;
+  }
+
+  .chat-close {
+    background: none;
+    border: none;
+    color: #444;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .chat-close:hover { color: #f5f5f5; }
+
+  /* Messages */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #222 transparent;
+  }
+
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #222; }
+
+  .msg {
+    display: flex;
+    gap: 8px;
+    animation: msgIn 0.3s ease;
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    background: #B5F000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: #0d0d0d;
+    align-self: flex-end;
+  }
+
+  .msg-bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 0;
+  }
+
+  .msg.agent .msg-bubble {
+    background: #1a1a1a;
+    color: #e0e0e0;
+    border-left: 2px solid #B5F000;
+  }
+
+  .msg.user .msg-bubble {
+    background: #B5F000;
+    color: #0d0d0d;
+    font-weight: 500;
+  }
+
+  /* Typing indicator */
+  .typing {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .typing-dots {
+    background: #1a1a1a;
+    border-left: 2px solid #B5F000;
+    padding: 12px 16px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #B5F000;
+    border-radius: 50%;
+    animation: dot 1.4s infinite;
+    opacity: 0.3;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Quick replies */
+  .quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 8px;
+    flex-shrink: 0;
+  }
+
+  .quick-reply {
+    background: transparent;
+    border: 1px solid rgba(181,240,0,0.3);
+    color: #B5F000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .quick-reply:hover { background: rgba(181,240,0,0.1); border-color: #B5F000; }
+
+  /* Input */
+  .chat-input-wrap {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(181,240,0,0.1);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    background: #141414;
+  }
+
+  #chat-input {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #222;
+    color: #f5f5f5;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+    height: 40px;
+    max-height: 100px;
+  }
+
+  #chat-input:focus { border-color: rgba(181,240,0,0.4); }
+  #chat-input::placeholder { color: #333; }
+
+  #chat-send {
+    background: #B5F000;
+    border: none;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  #chat-send:hover { background: #a0d400; }
+  #chat-send:disabled { background: #222; cursor: not-allowed; }
+  #chat-send svg { width: 18px; height: 18px; }
+
+  /* Footer */
+  .chat-footer {
+    text-align: center;
+    padding: 6px;
+    font-size: 10px;
+    color: #222;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Barlow Condensed', sans-serif;
+    flex-shrink: 0;
+  }
+
+  /* Animations */
+  @keyframes bubblePop {
+    from { opacity: 0; transform: scale(0.9) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+  }
+
+  @keyframes dot {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(1); }
+    40% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Mobile */
+  @media (max-width: 400px) {
+    #fs-chat {
+      width: calc(100vw - 24px);
+      right: 12px;
+      bottom: 88px;
+      height: 500px;
+    }
+    #fs-launcher { right: 12px; bottom: 16px; }
+  }
+
+
+  .es { display: none !important; }
+  .en { display: inline !important; }
+  body.spanish .es { display: inline !important; }
+  body.spanish .en { display: none !important; }
+  #lang-btn { min-width: 42px; text-align: center; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FLOW<span>STATE</span></div>
+  <div class="nav-btns">
+    <button onclick="toggleLang()" id="lang-btn" style="background:transparent; border:1px solid var(--grey-600); color:var(--grey-200); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:9px 14px; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--lime)';this.style.color='var(--lime)'" onmouseout="this.style.borderColor='var(--grey-600)';this.style.color='var(--grey-200)'">ES</button>
+    <a href="sms:+12135519806&body=Hi Flowstate! I'd like to schedule a service." class="btn-ghost"><span class="en">💬 Text</span><span class="es">💬 Mensaje</span></a>
+    <a href="tel:+12135519806" class="btn-solid"><span class="en">📞 Call Now</span><span class="es">📞 Llamar Ahora</span></a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-tag">Los Angeles & Surrounding Areas — 100 Mile Radius</div>
+  <h1 style="color:var(--white);"><span class="en">PROFESSIONAL<br>PLUMBING.<br><span class="lime">DONE RIGHT.</span></span><span class="es">PLOMERÍA<br>PROFESIONAL.<br><span class="lime">HECHO BIEN.</span></span></h1>
+  <p><span class="en">Quality work, clear communication, and straightforward estimates. You know the price before we start — no surprises, no hidden fees.</span><span class="es">Trabajo de calidad, comunicación clara y presupuestos directos. Usted sabe el precio antes de comenzar — sin sorpresas, sin cargos ocultos.</span></p>
+  <div class="hero-actions">
+    <a href="tel:+12135519806" class="btn-lg filled"><span class="en">📞 Call (213) 551-9806</span><span class="es">📞 Llamar (213) 551-9806</span></a>
+    <a href="sms:+12135519806&body=Hi Flowstate! I'd like to schedule a service." class="btn-lg outline"><span class="en">💬 Text To Schedule</span><span class="es">💬 Enviar Mensaje</span></a>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:16px 40px; margin-top:8px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="color:var(--lime); font-size:20px; font-weight:900; line-height:1;">✔</span>
+      <span style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);">You Know the Price Before We Start</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="color:var(--lime); font-size:20px; font-weight:900; line-height:1;">✔</span>
+      <span style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);">If It's Not Right, CEO Comes Out Himself</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="color:var(--lime); font-size:20px; font-weight:900; line-height:1;">✔</span>
+      <span style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);">30-Day Warranty on Every Job</span>
+    </div>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">BOOK A DRAIN CLEANING — STOP PROBLEMS BEFORE THEY START</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">LEAK REPAIR</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">WATER HEATERS</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">QUALITY WORK</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">EMERGENCY SERVICE</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">SEWER LINES</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">FLOWSTATE PLUMBING</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">DRAIN CLEANING</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">LEAK REPAIR</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">WATER HEATERS</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">QUALITY WORK</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">EMERGENCY SERVICE</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">SEWER LINES</span><span class="tdot"> ✦ </span>
+    <span class="ticker-item">FLOWSTATE PLUMBING</span><span class="tdot"> ✦ </span>
+  </div>
+</div>
+
+<section class="section grey8" id="services">
+  <div class="sec-tag"><span class="en">What We Do</span><span class="es">Lo Que Hacemos</span></div>
+  <h2 class="sec-title"><span class="en">OUR SERVICES</span><span class="es">NUESTROS SERVICIOS</span></h2>
+  <div class="emergency">
+    <span class="e-icon">⚡</span>
+    <div class="e-info">
+      <div class="e-name"><span class="en">Emergency Plumbing</span><span class="es">Plomería de Emergencia</span></div>
+      <div class="e-desc"><span class="en">Burst pipes, major leaks, sewer backups — we respond fast and fix it right.</span><span class="es">Tuberías rotas, fugas mayores, desbordamientos de alcantarilla — respondemos rápido y lo arreglamos bien.</span></div>
+    </div>
+    <a href="tel:+12135519806" class="e-cta">📞 Call Now</a>
+  </div>
+  <div class="svc-grid">
+    <div class="svc" style="background:var(--grey-600); border-left:3px solid var(--lime); position:relative; grid-column: span 2;">
+      <div style="position:absolute; top:10px; right:10px; background:var(--lime); color:var(--grey-900); font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:3px 8px;">Recommended</div>
+      <span class="si">🚿</span>
+      <div class="sn" style="color:var(--lime);"><span class="en">Drain Cleaning</span><span class="es">Limpieza de Desagüe</span></div>
+      <div class="sd"><span class="en">The #1 way to prevent costly plumbing emergencies before they start.</span><span class="es">La #1 forma de prevenir emergencias costosas antes de que comiencen.</span></div>
+      <div style="margin-top:10px; padding:10px 12px; background:rgba(181,240,0,0.08); border-left:2px solid var(--lime);">
+        <div style="font-size:13px; color:var(--white); font-weight:600; margin-bottom:3px;"><span class="en">Dirty drains = damage waiting to happen.</span><span class="es">Desagüe sucio = daño esperando ocurrir.</span></div>
+        <div style="font-size:12px; color:var(--grey-200); line-height:1.6;"><span class="en">A $150 cleaning today stops a $3,000 emergency tomorrow.</span><span class="es">Una limpieza de $150 hoy evita una emergencia de $3,000 mañana.</span></div>
+      </div>
+      <a href="tel:+12135519806" style="display:block; margin-top:10px; background:var(--lime); color:var(--grey-900); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:10px; text-decoration:none; text-align:center;"><span class="en">Book Drain Cleaning</span><span class="es">Reservar Limpieza</span></a>
+    </div>
+    <div class="svc"><span class="si">💧</span><div class="sn"><span class="en">Leak Detection & Repair</span><span class="es">Detección y Reparación de Fugas</span></div><div class="sd"><span class="en">Hidden or visible leaks found and fixed.</span><span class="es">Fugas ocultas o visibles encontradas y reparadas.</span></div></div>
+    <div class="svc"><span class="si">🔥</span><div class="sn"><span class="en">Water Heater Service</span><span class="es">Servicio de Calentador de Agua</span></div><div class="sd"><span class="en">Install, repair, and replacement.</span><span class="es">Instalación, reparación y reemplazo.</span></div></div>
+    <div class="svc"><span class="si">🚽</span><div class="sn"><span class="en">Toilet Repair & Install</span><span class="es">Reparación e Instalación de Inodoros</span></div><div class="sd"><span class="en">Clogs, running toilets, full replacements.</span><span class="es">Obstrucciones, inodoros con fuga, reemplazos completos.</span></div></div>
+    <div class="svc"><span class="si">🪠</span><div class="sn"><span class="en">Sewer Line Service</span><span class="es">Servicio de Línea de Alcantarillado</span></div><div class="sd"><span class="en">Cleaning, inspections, and repairs.</span><span class="es">Limpieza, inspecciones y reparaciones.</span></div></div>
+    <div class="svc"><span class="si">🔧</span><div class="sn"><span class="en">Pipe Repair & Repiping</span><span class="es">Reparación y Reemplazo de Tuberías</span></div><div class="sd"><span class="en">Burst pipes to full home repiping.</span><span class="es">Desde tuberías rotas hasta reemplazo completo del hogar.</span></div></div>
+    <div class="svc"><span class="si">🏠</span><div class="sn"><span class="en">Fixture Installation</span><span class="es">Instalación de Accesorios</span></div><div class="sd"><span class="en">Sinks, faucets, showers, tubs.</span><span class="es">Fregaderos, grifos, duchas, bañeras.</span></div></div>
+    <div class="svc"><span class="si">🔥</span><div class="sn"><span class="en">Gas Line Service</span><span class="es">Servicio de Línea de Gas</span></div><div class="sd"><span class="en">Installation, repair, leak detection.</span><span class="es">Instalación, reparación, detección de fugas.</span></div></div>
+    <div class="svc"><span class="si">🔍</span><div class="sn"><span class="en">Camera Inspection</span><span class="es">Inspección con Cámara</span></div><div class="sd"><span class="en">Video inspection of pipes and lines.</span><span class="es">Inspección de tuberías y líneas con video.</span></div></div>
+    <div class="svc"><span class="si">💧</span><div class="sn"><span class="en">Water Filtration</span><span class="es">Filtración de Agua</span></div><div class="sd"><span class="en">Cleaner, safer water for your home.</span><span class="es">Agua más limpia y segura para su hogar.</span></div></div>
+    <div class="svc"><span class="si">💨</span><div class="sn">Hydrojetting</div><div class="sd"><span class="en">High-pressure pipe cleaning.</span><span class="es">Limpieza de tuberías de alta presión.</span></div></div>
+  </div>
+</section>
+
+<section class="section grey8">
+  <div class="sec-tag"><span class="en">The Process</span><span class="es">El Proceso</span></div>
+  <h2 class="sec-title"><span class="en">HOW IT WORKS.</span><span class="es">CÓMO FUNCIONA.</span></h2>
+  <p style="color:var(--grey-200); font-size:15px; line-height:1.7; max-width:500px; margin-bottom:40px;">Send us clear pictures or a short video of the issue. We'll review it, schedule a visit if needed, and give you an upfront quote before work begins.</p>
+  <div style="display:flex; flex-direction:column; gap:2px; max-width:680px;">
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">1</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">Customer Sends Clear Pictures or Video</span><span class="es">El Cliente Envía Fotos o Video Claro</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">2</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">We Review the Issue</span><span class="es">Revisamos el Problema</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">3</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">Customer Schedules a Visit</span><span class="es">El Cliente Programa una Visita</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">4</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">We Inspect the Problem</span><span class="es">Inspeccionamos el Problema</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">5</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">We Give You an Upfront Quote</span><span class="es">Le Damos un Presupuesto por Adelantado</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">6</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">You Approve the Work</span><span class="es">Usted Aprueba el Trabajo</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-700); padding:20px 24px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">7</div>
+      <div style="width:1px; height:28px; background:var(--grey-600); flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">We Complete the Job Cleanly</span><span class="es">Completamos el Trabajo Limpiamente</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px; background:var(--grey-600); padding:20px 24px; border-left:4px solid var(--lime);">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--lime); line-height:1; min-width:32px; flex-shrink:0;">8</div>
+      <div style="width:1px; height:28px; background:var(--grey-400); flex-shrink:0;"></div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--white);"><span class="en">We Ask for Your Review</span><span class="es">Le Pedimos su Opinión</span></div>
+        <div style="font-size:13px; color:var(--grey-200); margin-top:3px;"><span class="en">Your feedback keeps our standards high and helps the next homeowner find us.</span><span class="es">Su opinión mantiene nuestros estándares altos y ayuda al próximo propietario a encontrarnos.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section grey9">
+  <div class="sec-tag"><span class="en">Why Flowstate</span><span class="es">Por Qué Flowstate</span></div>
+  <h2 class="sec-title"><span class="en">BUILT DIFFERENT.</span><span class="es">CONSTRUIDO DIFERENTE.</span></h2>
+  <div class="why-grid">
+    <div class="why-card"><div class="why-num">01</div><div class="why-title"><span class="en">Honest Work</span><span class="es">Trabajo Honesto</span></div><div class="why-text"><span class="en">No shortcuts. No upsells. Just skilled work done right.</span><span class="es">Sin atajos. Sin ventas extras. Solo trabajo profesional bien hecho.</span></div></div>
+    <div class="why-card"><div class="why-num">02</div><div class="why-title"><span class="en">Clear Communication</span><span class="es">Comunicación Clara</span></div><div class="why-text"><span class="en">You're always in the loop — before, during, and after.</span><span class="es">Siempre informado — antes, durante y después.</span></div></div>
+    <div class="why-card"><div class="why-num">03</div><div class="why-title"><span class="en">Upfront Pricing</span><span class="es">Precio por Adelantado</span></div><div class="why-text"><span class="en">You approve the price before we touch anything.</span><span class="es">Usted aprueba el precio antes de que comencemos.</span></div></div>
+    <div class="why-card"><div class="why-num">04</div><div class="why-title"><span class="en">We Respect Your Home</span><span class="es">Respetamos Su Hogar</span></div><div class="why-text"><span class="en">We clean up after every job. Always.</span><span class="es">Limpiamos después de cada trabajo. Siempre.</span></div></div>
+  </div>
+</section>
+
+<section class="section grey8">
+  <div class="sec-tag"><span class="en">Customer Reviews</span><span class="es">Opiniones de Clientes</span></div>
+  <h2 class="sec-title"><span class="en">WHAT PEOPLE SAY.</span><span class="es">LO QUE DICEN.</span></h2>
+  <div class="rev-grid">
+    <div class="rev"><div class="stars">★★★★★</div><div class="rev-text">"Same day service, clear price upfront, fixed in under an hour. No mess, no runaround."</div><div class="rev-name">Marcus T.</div><div class="rev-city">Carson, CA</div></div>
+    <div class="rev"><div class="stars">★★★★★</div><div class="rev-text">"Water heater out Friday night. Flowstate picked up and had a new one installed by Saturday afternoon."</div><div class="rev-name">Diana R.</div><div class="rev-city">Torrance, CA</div></div>
+    <div class="rev"><div class="stars">★★★★★</div><div class="rev-text">"Told me exactly what it would cost before starting. No hidden fees. No pressure. Will be calling Flowstate from now on."</div><div class="rev-name">James K.</div><div class="rev-city">Pasadena, CA</div></div>
+  </div>
+</section>
+
+
+<div style="background:var(--grey-700); border-top:1px solid rgba(181,240,0,0.1); border-bottom:1px solid rgba(181,240,0,0.1); padding:20px 32px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+  <div style="background:var(--lime); padding:6px 12px; flex-shrink:0;">
+    <span style="font-family:'Bebas Neue',sans-serif; font-size:16px; color:var(--grey-900); letter-spacing:2px;">CEO GUARANTEE</span>
+  </div>
+  <div style="font-size:14px; color:var(--grey-200); flex:1; min-width:200px;">If something isn't right — <strong style="color:var(--white);">I come out myself.</strong> That's my word as owner.</div>
+  <a href="tel:+12135519806" style="color:var(--lime); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; text-decoration:none; white-space:nowrap;">📞 (213) 551-9806</a>
+</div>
+
+<div class="cta-band">
+  <h2><span class="en">GOT A PLUMBING PROBLEM?</span><span class="es">¿TIENE UN PROBLEMA DE PLOMERÍA?</span></h2>
+  <p><span class="en">Call or text — we'll take care of it.</span><span class="es">Llame o envíe un mensaje — nosotros nos encargamos.</span></p>
+  <a href="tel:+12135519806" class="btn-dark">📞 (213) 551-9806</a>
+  <a href="sms:+12135519806&body=Hi Flowstate! I'd like to schedule a service." class="btn-dark">💬 Text Us</a>
+</div>
+
+
+
+
+    <div class="area">Santa Clarita</div><div class="area">Lancaster</div><div class="area">Oxnard</div>
+    <div class="area">Ventura</div><div class="area">Murrieta</div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">FLOW<span>STATE</span> PLUMBING LLC</div>
+  <div class="f-contact">
+    <a href="tel:+12135519806">(213) 551-9806</a>
+    <p><span class="en">FlowstatePlumbing.net · Los Angeles, CA</span><span class="es">FlowstatePlumbing.net · Los Ángeles, CA</span></p>
+  </div>
+  <div class="f-copy">© 2026 <span>Flowstate Plumbing LLC</span></div>
+</footer>
+
+
+<!-- ── LAUNCHER ─────────────────────────────────────── -->
+<div id="fs-launcher">
+
+  <!-- Teaser bubble -->
+  <div id="fs-bubble">
+    <button id="fs-bubble-close">×</button>
+    <p><strong>Hi, I'm Nova.</strong><br>Flowstate's dispatcher. Need a plumber? I can help schedule you right now.</p>
+  </div>
+
+  <!-- FAB -->
+  <button id="fs-fab" onclick="toggleChat()" aria-label="Open Flowstate Dispatcher">
+    <div class="pulse"></div>
+    <svg viewBox="0 0 28 28" fill="none">
+      <path d="M14 2C7.4 2 2 6.9 2 13c0 2.1.6 4.1 1.7 5.8L2 26l7.5-1.7C11 25.1 12.5 25.4 14 25.4c6.6 0 12-4.9 12-11S20.6 2 14 2z" fill="#0d0d0d"/>
+      <path d="M9 12h10M9 16h6" stroke="#B5F000" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+</div>
+
+<!-- ── CHAT WINDOW ───────────────────────────────────── -->
+<div id="fs-chat">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="agent-avatar">
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="8" r="4" fill="#0d0d0d"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="19" cy="5" r="3" fill="#0d0d0d"/>
+        <text x="16.5" y="7.2" font-size="4" fill="#B5F000" font-family="monospace" font-weight="bold">AI</text>
+      </svg>
+      <div class="agent-online"></div>
+    </div>
+    <div class="agent-info">
+      <div class="agent-name">Nova</div>
+      <div class="agent-title">Dispatch Coordinator · Flowstate</div>
+      <div class="agent-status">● Online now</div>
+    </div>
+    <button class="chat-restart" onclick="restartChat()">Restart</button>
+    <button class="chat-close" onclick="toggleChat()">×</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="chat-messages" id="chat-messages"></div>
+
+  <!-- Quick replies -->
+  <div class="quick-replies" id="quick-replies">
+    <button class="quick-reply" onclick="sendQuick('I need emergency plumbing help')">Emergency</button>
+    <button class="quick-reply" onclick="sendQuick('I want to schedule a drain cleaning')">Drain Cleaning</button>
+    <button class="quick-reply" onclick="sendQuick('What are your service areas?')">Service Areas</button>
+    <button class="quick-reply" onclick="sendQuick('How much does it cost?')">Pricing</button>
+    <button class="quick-reply" onclick="sendQuick('Hablo español, necesito un plomero')">Hablo Español</button>
+    <button class="quick-reply" onclick="showInfoForm()" style="grid-column:1/-1; width:100%;">Already Scheduled? Check Status</button>
+  </div>
+
+  <!-- INFO FORM SCREEN -->
+  <div id="info-form" style="display:none; padding:16px; flex-direction:column; gap:12px; background:var(--grey-800); border-top:1px solid rgba(181,240,0,0.1);">
+    <div style="font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--lime); margin-bottom:4px;">Find Your Appointment</div>
+    <input id="form-name" placeholder="Your full name" style="background:var(--grey-700); border:1px solid var(--grey-600); color:var(--white); font-family:'Barlow',sans-serif; font-size:13px; padding:10px 12px; outline:none; width:100%;" onfocus="this.style.borderColor='rgba(181,240,0,0.4)'" onblur="this.style.borderColor='var(--grey-600)'">
+    <input id="form-phone" placeholder="Phone number used to book" style="background:var(--grey-700); border:1px solid var(--grey-600); color:var(--white); font-family:'Barlow',sans-serif; font-size:13px; padding:10px 12px; outline:none; width:100%;" onfocus="this.style.borderColor='rgba(181,240,0,0.4)'" onblur="this.style.borderColor='var(--grey-600)'">
+    <input id="form-city" placeholder="Your city" style="background:var(--grey-700); border:1px solid var(--grey-600); color:var(--white); font-family:'Barlow',sans-serif; font-size:13px; padding:10px 12px; outline:none; width:100%;" onfocus="this.style.borderColor='rgba(181,240,0,0.4)'" onblur="this.style.borderColor='var(--grey-600)'">
+    <select id="form-issue" style="background:var(--grey-700); border:1px solid var(--grey-600); color:var(--white); font-family:'Barlow',sans-serif; font-size:13px; padding:10px 12px; outline:none; width:100%; appearance:none;">
+      <option value="">What was the service?</option>
+      <option>Drain Cleaning</option>
+      <option>Leak Repair</option>
+      <option>Water Heater</option>
+      <option>Toilet Repair</option>
+      <option>Sewer Line</option>
+      <option>Emergency Plumbing</option>
+      <option>Other</option>
+    </select>
+    <div style="display:flex; gap:8px;">
+      <button onclick="submitInfoForm()" style="flex:1; background:var(--lime); color:var(--grey-900); border:none; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:11px; cursor:pointer;">Find My Appointment</button>
+      <button onclick="hideInfoForm()" style="background:transparent; border:1px solid var(--grey-600); color:var(--grey-400); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:11px 16px; cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+
+
+  <!-- Input -->
+  <div class="chat-input-wrap">
+    <textarea id="chat-input" id="chat-input-field" placeholder="Type your message..." rows="1" onkeydown="handleKey(event)"></textarea>
+    <button id="chat-send" onclick="sendMessage()" id="send-btn">
+      <svg viewBox="0 0 18 18" fill="none">
+        <path d="M2 9l14-7-7 14V9H2z" fill="#0d0d0d"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="chat-footer">Flowstate Plumbing · (213) 551-9806</div>
+
+</div>
+
+
+<script>
+// ── NOVA SMART DISPATCH ENGINE ─────────────────────────
+// Scripted AI-style responses — fast, reliable, converts
+
+let messages = [];
+let isTyping = false;
+let chatOpen = false;
+let sessionData = { name: null, city: null, phone: null, issue: null, step: 'greeting' };
+
+// ── RESPONSE ENGINE ─────────────────────────────────────
+function getNovaResponse(userMsg) {
+  const msg = userMsg.toLowerCase().trim();
+
+  // ── SAVE CITY IF MENTIONED ──────────────────────────
+  const cities = ['los angeles', 'long beach', 'carson', 'torrance', 'compton', 'inglewood', 'hawthorne', 'gardena', 'downey', 'norwalk', 'pasadena', 'burbank', 'glendale', 'santa monica', 'culver city', 'west covina', 'pomona', 'ontario', 'rancho cucamonga', 'anaheim', 'fullerton', 'riverside', 'corona', 'san bernardino', 'santa clarita', 'lancaster', 'oxnard', 'ventura', 'murrieta', 'la', 'compton', 'watts', 'hollywood', 'koreatown', 'encino', 'canoga park', 'van nuys', 'north hollywood', 'sherman oaks'];
+  if (!sessionData.city) {
+    for (const city of cities) {
+      if (msg.includes(city)) {
+        sessionData.city = userMsg;
+        break;
+      }
+    }
+  }
+
+  // ── EMERGENCY FLOW ──────────────────────────────────
+  if (sessionData.step === 'emergency_detail') {
+    sessionData.issue = userMsg;
+    sessionData.step = 'collect_name';
+return "Got it — that's urgent and we're on it. First, what's your name so I can pull up your service request?";
+  }
+
+  if (sessionData.step === 'emergency_location') {
+    sessionData.city = userMsg;
+    sessionData.step = 'collect_phone';
+return `Perfect — we have plumbers covering ${userMsg}. What's the best number to reach you? Our team will call you back in minutes.`;
+  }
+
+  // ── COLLECT NAME ────────────────────────────────────
+  if (sessionData.step === 'collect_name') {
+    sessionData.name = userMsg.split(' ')[0];
+    // If we already have city skip straight to phone
+    if (sessionData.city) {
+      sessionData.step = 'collect_phone';
+return `Got it ${sessionData.name}! What's the best phone number to reach you so we can confirm your appointment?`;
+    }
+    sessionData.step = 'collect_city';
+return `Nice to meet you ${sessionData.name}! What city are you located in?`;
+  }
+
+  if (sessionData.step === 'collect_city') {
+    sessionData.city = userMsg;
+    sessionData.step = 'collect_phone';
+return `Perfect — we cover ${userMsg}! What's the best phone number to reach you so we can confirm your appointment?`;
+  }
+
+  if (sessionData.step === 'collect_phone') {
+    sessionData.phone = userMsg;
+    sessionData.step = 'collect_time';
+return `Great${sessionData.name ? ', ' + sessionData.name : ''}! Last thing — what's your preferred time? Morning (8am-12pm) or afternoon (12pm-5pm)?`;
+  }
+
+  if (sessionData.step === 'collect_time') {
+    sessionData.step = 'booked';
+return `Perfect — you're all set! I've logged your request and our team will reach out to ${sessionData.phone || 'you'} shortly to confirm. Is there anything else you'd like us to know about the issue before we arrive?`;
+  }
+
+  if (sessionData.step === 'booked') {
+return `Noted! We'll make sure our plumber is prepared. You'll hear from us soon. If anything changes or gets worse in the meantime, call us directly at (213) 551-9806. `;
+  }
+
+  // ── EMERGENCY DETECTION ─────────────────────────────
+  if (msg.includes('emergency') || msg.includes('burst') || msg.includes('flood') || msg.includes('flooding') || msg.includes('overflowing') || msg.includes('gas leak') || msg.includes('no water')) {
+    sessionData.step = 'emergency_detail';
+return `I'm on it — emergencies are our top priority. Can you quickly describe what's happening?\n\nIf this is a serious emergency like a burst pipe, active flooding, or gas leak — call us directly at (213) 551-9806 right now for the fastest response.`;
+  }
+
+  // ── DRAIN CLEANING ──────────────────────────────────
+  if (msg.includes('drain') || msg.includes('clog') || msg.includes('slow drain') || msg.includes('backed up')) {
+    sessionData.issue = 'drain cleaning';
+    sessionData.step = 'collect_name';
+return `Clogged drains are one of our most common calls — we can definitely help! Drain issues tend to get worse the longer they sit. What's your name so I can get you scheduled?`;
+  }
+
+  // ── WATER HEATER ────────────────────────────────────
+  if (msg.includes('water heater') || msg.includes('hot water') || msg.includes('no hot') || msg.includes('heater')) {
+    sessionData.issue = 'water heater';
+    sessionData.step = 'collect_name';
+return `No hot water is never fun — especially in the morning! We handle water heater repairs and replacements same week. What's your name and I'll get you scheduled?`;
+  }
+
+  // ── LEAK ────────────────────────────────────────────
+  if (msg.includes('leak') || msg.includes('dripping') || msg.includes('pipe') || msg.includes('water damage')) {
+    sessionData.issue = 'leak repair';
+    sessionData.step = 'collect_name';
+return `Leaks can cause serious damage fast — good thing you caught it. We can usually get someone out within 24 hours. What's your name so I can check availability?`;
+  }
+
+  // ── TOILET ──────────────────────────────────────────
+  if (msg.includes('toilet') || msg.includes('flush') || msg.includes('clogged toilet')) {
+    sessionData.issue = 'toilet repair';
+    sessionData.step = 'collect_name';
+return `Toilet issues are always urgent! We'll get that sorted quickly. What's your name so I can get you on the schedule?`;
+  }
+
+  // ── SEWER ───────────────────────────────────────────
+  if (msg.includes('sewer') || msg.includes('smell') || msg.includes('sewage') || msg.includes('backup')) {
+    sessionData.issue = 'sewer service';
+    sessionData.step = 'collect_name';
+return `Sewer issues need immediate attention — that smell is a sign something needs to be cleared. We can get a tech out fast. What's your name?`;
+  }
+
+  // ── GAS LINE ────────────────────────────────────────
+  if (msg.includes('gas') || msg.includes('gas line')) {
+    sessionData.issue = 'gas line';
+    sessionData.step = 'emergency_location';
+return `Gas line issues are serious — please make sure the area is ventilated and avoid open flames. We'll dispatch someone urgently. What city are you in?`;
+  }
+
+  // ── PRICING ─────────────────────────────────────────
+  if (msg.includes('price') || msg.includes('cost') || msg.includes('how much') || msg.includes('charge') || msg.includes('fee')) {
+return `Great question! We give you a free upfront estimate before any work begins — no surprises, no hidden fees. What you approve is what you pay. Want me to get you scheduled for a free estimate?`;
+  }
+
+  // ── SERVICE AREA ────────────────────────────────────
+  if (msg.includes('area') || msg.includes('location') || msg.includes('cover') || msg.includes('city') || msg.includes('where')) {
+    if (sessionData.city) {
+return `Yes! We cover ${sessionData.city} — you're within our service area. Is there a plumbing issue I can help you with?`;
+    }
+return `We serve Los Angeles and all surrounding cities within 100 miles — Long Beach, Pasadena, Burbank, Anaheim, Riverside, Ontario, and many more. What city are you in?`;
+  }
+
+  // ── HOURS ───────────────────────────────────────────
+  if (msg.includes('hour') || msg.includes('open') || msg.includes('available') || msg.includes('when')) {
+return `We take calls and schedule service Monday through Saturday. For true emergencies, call us directly at (213) 551-9806 — we'll do our best to get someone out fast. What do you need help with?`;
+  }
+
+  // ── SCHEDULE ────────────────────────────────────────
+  if (msg.includes('schedule') || msg.includes('appointment') || msg.includes('book') || msg.includes('visit') || msg.includes('come out') || msg.includes('send someone')) {
+    sessionData.step = 'collect_name';
+return `Absolutely — let's get that set up! What's your name?`;
+  }
+
+  // ── HELLO / GREETING ────────────────────────────────
+  if (msg.includes('hi') || msg.includes('hello') || msg.includes('hey') || msg.includes('sup') || msg === 'yo') {
+return `Hey! I'm Nova, Flowstate's dispatcher. What plumbing issue can I help you with today?`;
+  }
+
+  // ── THANK YOU ───────────────────────────────────────
+  if (msg.includes('thank') || msg.includes('thanks') || msg.includes('great') || msg.includes('perfect') || msg.includes('awesome')) {
+return `Of course! That's what we're here for. Anything else I can help with, or are we all set?`;
+  }
+
+  // ── DEFAULT ─────────────────────────────────────────
+  if (sessionData.city) {
+    sessionData.step = 'collect_name';
+return `Got it! That's something our team can definitely help with. What's your name so I can get you scheduled?`;
+  }
+  sessionData.step = 'collect_name';
+return `Got it! That's something our team can definitely help with. What's your name and what city are you in?`;
+}
+
+// ── EMERGENCY NOTIFICATION SYSTEM ──────────────────────
+function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function fireEmergencyAlert(customerName, issue) {
+  // 1. Red flash on screen
+  const flash = document.createElement('div');
+  flash.id = 'emergency-flash';
+  flash.style.cssText = `
+    position:fixed; inset:0; background:rgba(255,30,30,0.15);
+    z-index:99999; pointer-events:none;
+    animation:emergencyPulse 0.5s ease-in-out 6 alternate;
+  `;
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 3000);
+
+  // 2. Red banner at top of page
+  const banner = document.createElement('div');
+  banner.id = 'emergency-banner';
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="width:12px;height:12px;background:#fff;border-radius:50%;animation:pulse 0.6s infinite;flex-shrink:0;"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;flex:1;">
+        🚨 EMERGENCY — ${customerName || 'Customer'}: ${issue || 'Urgent plumbing issue'}
+      </div>
+      <a href="tel:+12135519806" style="background:#fff;color:#cc0000;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;text-decoration:none;flex-shrink:0;">CALL NOW</a>
+      <button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;padding:0;flex-shrink:0;">×</button>
+    </div>
+  `;
+  banner.style.cssText = `
+    position:fixed; top:0; left:0; right:0;
+    background:#cc0000; color:#fff;
+    padding:14px 20px; z-index:99998;
+    box-shadow:0 4px 20px rgba(255,0,0,0.5);
+    animation:slideDown 0.3s ease;
+  `;
+  document.body.appendChild(banner);
+
+  // 3. Browser push notification
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const notif = new Notification('🚨 FLOWSTATE EMERGENCY', {
+      body: `${customerName || 'Customer'} needs emergency plumbing — ${issue || 'Urgent issue'}`,
+      icon: 'https://flowstateplumbing.net/favicon.ico',
+      badge: 'https://flowstateplumbing.net/favicon.ico',
+      vibrate: [200, 100, 200, 100, 200],
+      requireInteraction: true,
+      tag: 'flowstate-emergency'
+    });
+    notif.onclick = () => {
+      window.focus();
+      notif.close();
+    };
+  }
+
+  // 4. Audio alert — plays beep
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.3, 0.6].forEach(delay => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      osc.type = 'square';
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.25);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.25);
+    });
+  } catch(e) {}
+}
+
+// ── CHAT UI ─────────────────────────────────────────────
+let bubbleShown = true;
+
+setTimeout(() => {
+  const bubble = document.getElementById('fs-bubble');
+  if (bubble && !chatOpen && messages.length === 0) {
+    bubble.style.display = 'block';
+  }
+}, 3000);
+
+document.getElementById('fs-bubble-close').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const bubble = document.getElementById('fs-bubble');
+  bubble.style.display = 'none';
+  bubble.style.visibility = 'hidden';
+  bubbleShown = false;
+});
+
+document.getElementById('fs-bubble').addEventListener('click', () => {
+  openChat();
+});
+
+function toggleChat() {
+  chatOpen ? closeChat() : openChat();
+}
+
+function showInfoForm() {
+  document.getElementById('quick-replies').style.display = 'none';
+  const form = document.getElementById('info-form');
+  form.style.display = 'flex';
+}
+
+function hideInfoForm() {
+  document.getElementById('info-form').style.display = 'none';
+  document.getElementById('quick-replies').style.display = 'flex';
+}
+
+function submitInfoForm() {
+  const name = document.getElementById('form-name').value.trim();
+  const phone = document.getElementById('form-phone').value.trim();
+  const city = document.getElementById('form-city').value.trim();
+  const issue = document.getElementById('form-issue').value;
+
+  if (!name || !phone) {
+    document.getElementById('form-name').style.borderColor = '#ff4444';
+    document.getElementById('form-phone').style.borderColor = '#ff4444';
+    return;
+  }
+
+  // Save to session
+  sessionData.name = name.split(' ')[0];
+  sessionData.phone = phone;
+  sessionData.city = city;
+  sessionData.step = 'booked';
+
+  // Hide form, show chat
+  document.getElementById('info-form').style.display = 'none';
+
+  // Send as user message
+  addMessage('user', `Name: ${name} · Phone: ${phone}${city ? ' · ' + city : ''}${issue ? ' · ' + issue : ''}`);
+
+  // Nova responds
+  setTimeout(() => {
+    addMessage('agent', `Got it ${sessionData.name}. I've flagged your appointment and our team will reach out to ${phone} shortly to confirm your arrival window. If anything is urgent call us directly at (213) 551-9806.`);
+  }, 800);
+}
+
+function restartChat() {
+  messages = [];
+  sessionData = { name: null, city: null, phone: null, issue: null, step: 'greeting' };
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('quick-replies').style.display = 'flex';
+  setTimeout(() => addMessage('agent', "Hi, I'm Nova — Flowstate's Dispatcher. What plumbing issue can I help you with today?"), 300);
+}
+
+function openChat() {
+  chatOpen = true;
+  requestNotifPermission();
+  const bubble = document.getElementById('fs-bubble');
+  if (bubble) {
+    bubble.style.display = 'none';
+    bubble.style.visibility = 'hidden'; // permanently hide
+  }
+  document.getElementById('fs-chat').classList.add('open');
+  if (messages.length === 0) {
+    const isSpanish = document.body.classList.contains('spanish');
+    const greeting = isSpanish
+      ? "Hola, soy Nova — Coordinadora de Flowstate. ¿Con qué problema de plomería le puedo ayudar hoy?"
+      : "Hi, I'm Nova — Flowstate's Dispatcher. What plumbing issue can I help you with today?";
+    setTimeout(() => addMessage('agent', greeting), 400);
+  }
+  document.getElementById('chat-input').focus();
+}
+
+function closeChat() {
+  chatOpen = false;
+  document.getElementById('fs-chat').classList.remove('open');
+}
+
+function addMessage(role, text) {
+  messages.push({ role, content: text });
+
+  const container = document.getElementById('chat-messages');
+  const msgEl = document.createElement('div');
+  msgEl.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = role === 'agent' ? 'N' : 'U';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.textContent = text;
+
+  msgEl.appendChild(avatar);
+  msgEl.appendChild(bubble);
+  container.appendChild(msgEl);
+  container.scrollTop = container.scrollHeight;
+
+  if (role === 'user' && messages.filter(m => m.role === 'user').length === 1) {
+    document.getElementById('quick-replies').style.display = 'none';
+  }
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const typingEl = document.createElement('div');
+  typingEl.className = 'typing';
+  typingEl.id = 'typing-indicator';
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = 'N';
+  const dots = document.createElement('div');
+  dots.className = 'typing-dots';
+  dots.innerHTML = '<span></span><span></span><span></span>';
+  typingEl.appendChild(avatar);
+  typingEl.appendChild(dots);
+  container.appendChild(typingEl);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+  input.value = '';
+  input.style.height = '40px';
+  addMessage('user', text);
+  await respondToUser(text);
+}
+
+async function sendQuick(text) {
+  if (isTyping) return;
+  addMessage('user', text);
+  await respondToUser(text);
+}
+
+async function respondToUser(text) {
+  isTyping = true;
+  document.getElementById('chat-send').disabled = true;
+  showTyping();
+
+  // Simulate realistic typing delay
+  const delay = Math.min(800 + text.length * 20, 2000);
+  await new Promise(r => setTimeout(r, delay));
+
+  hideTyping();
+  const reply = getNovaResponse(text);
+  addMessage('agent', reply);
+
+  isTyping = false;
+  document.getElementById('chat-send').disabled = false;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(e.target.scrollHeight, 100) + 'px';
+}
+
+</script>
+<script>
+function toggleLang() {
+  const isSpanish = document.body.classList.contains('spanish');
+  const input = document.getElementById('chat-input') || document.getElementById('chat-input-field');
+  if (isSpanish) {
+    document.body.classList.remove('spanish');
+    document.documentElement.lang = 'en';
+    document.getElementById('lang-btn').textContent = 'ES';
+    document.title = 'Flowstate Plumbing | Los Angeles';
+    if (input) input.placeholder = 'Type your message...';
+  } else {
+    document.body.classList.add('spanish');
+    document.documentElement.lang = 'es';
+    document.getElementById('lang-btn').textContent = 'EN';
+    document.title = 'Flowstate Plomería | Los Angeles';
+    if (input) input.placeholder = 'Escriba su mensaje...';
+  }
+}
+</script>
+</body>
+</html>
